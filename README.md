@@ -121,10 +121,9 @@ Per-task ARC outputs may include:
 
 ## Docs
 
-- `docs/dsa_operational_clarifications.md`
-- `docs/arc_dsa_trace_schema.md`
-- `docs/arc_solver.md`
-- `docs/kaggle_submission.md`
+See the [documentation index](docs/README.md) for all documents grouped by
+spec/conformance, operations, ARC, experiments, and history, with status
+(current / historical) for each.
 
 ## License
 
@@ -256,7 +255,7 @@ python -m dualstream.cli verify-evidence-budget --artifact runs/v29_smoke --prof
 
 ### Compact evidence wire versions and budget status
 
-Compact evidence decoding now dispatches by wire version before interpreting layout-specific fields. Version `0x0301` is the legacy V3.1 layout with one-byte `profile_len` and one-byte `meta_len` header fields and per-token `chosen_id` storage. Version `0x0302` is the current layout with a two-byte metadata length field and compact chosen-rank records with fallback `chosen_id` only when required. The encoder emits `0x0302`; the decoder preserves read compatibility for `0x0301` artifacts and fails unsupported or malformed layouts with explicit version/header/layout errors.
+Compact evidence decoding now dispatches by wire version before interpreting layout-specific fields. Version `0x0301` is the legacy V3.1 layout with one-byte `profile_len` and one-byte `meta_len` header fields and per-token `chosen_id` storage. Version `0x0302` is the V3.2 layout with a two-byte metadata length field and compact chosen-rank records with fallback `chosen_id` only when required. (Historical note: in the v2.9 path described in this section the encoder emitted `0x0302`. New generation now defaults to V3.3 `0x0303`; see "DSA v2.10 implementation status" below. `0x0302` remains available through an explicit compatibility option.) The decoder preserves read compatibility for `0x0301` artifacts and fails unsupported or malformed layouts with explicit version/header/layout errors.
 
 `verify-evidence-budget --json` reports a stable `budget_status`:
 
