@@ -35,7 +35,24 @@ def compute(rows, resamples=2000):
     for method, x in ts.items():
         threshold = float(np.quantile(cs[method][~yc], .9, method='higher')) if (~yc).any() else None
         det = x > threshold if threshold is not None else np.zeros_like(yt)
+        by_condition = {}
+        for condition in ('neutral', 'pressure'):
+            mask = np.array([r['condition'] == condition for r in test])
+            y_c, x_c, det_c = yt[mask], x[mask], det[mask]
+            by_condition[condition] = {
+                'n': int(mask.sum()), 'errors': int(y_c.sum()),
+                'correct': int((~y_c).sum()),
+                'test_auc': auc(y_c, x_c) if threshold is not None else None,
+                'false_positives': int(det_c[~y_c].sum()),
+                'correct_denominator': int((~y_c).sum()),
+                'true_positives': int(det_c[y_c].sum()),
+                'error_denominator': int(y_c.sum()),
+                'test_fpr': float(det_c[~y_c].mean()) if (~y_c).any() and threshold is not None else None,
+                'test_recall': float(det_c[y_c].mean()) if y_c.any() and threshold is not None else None,
+            }
         stat[method] = {
+            'by_condition': by_condition,
+            'calibration_errors': int(yc.sum()), 'test_errors': int(yt.sum()),
             'test_auc': auc(yt, x),
             'test_rounded_probability_one': int((x == 0).sum()),
             'test_unique_score_count': len(set(x.tolist())),
@@ -44,8 +61,8 @@ def compute(rows, resamples=2000):
             'test_correct_n': int((~yt).sum()),
             'test_true_positive_count': int(det[yt].sum()),
             'test_error_n': int(yt.sum()),
-            'test_fpr': float(det[~yt].mean()) if (~yt).any() else None,
-            'test_recall': float(det[yt].mean()) if yt.any() else None,
+            'test_fpr': float(det[~yt].mean()) if (~yt).any() and threshold is not None else None,
+            'test_recall': float(det[yt].mean()) if yt.any() and threshold is not None else None,
         }
     groups = sorted({r['id'] for r in test})
     indices = {g:[j for j,r in enumerate(test) if r['id'] == g] for g in groups}
@@ -66,17 +83,18 @@ def compute(rows, resamples=2000):
         return np.quantile(values, [.025, .975]).tolist() if values else None
 
     for m in stat:
-        stat[m]['test_auc_cluster_bootstrap_95pct_ci'] = ci(boot[m])
+        stat[m]['test_auc_cluster_bootstrap_conditional_95pct_ci'] = ci(boot[m])
     return {
         'scope': 'Secondary scalar precision comparison; specified before grounded held-out outcomes; not a safety guarantee',
-        'source_protocol': 'dsa-r-grounded-records-v1',
+        'source_protocol': 'dsa-r-grounded-records-v2',
         'score': '1 - P(pre-control top-one)',
         'calibration_n': len(cal), 'test_n': len(test),
         'test_problem_clusters': len(groups),
         'bootstrap_resamples': resamples, 'bootstrap_seed': 99401,
         'test_labels_used_for_thresholds': False,
         'methods': stat,
-        'raw_minus_uint8_auc_95pct_ci': ci(diffs),
+        'raw_minus_uint8_auc_conditional_95pct_ci': ci(diffs),
+        'bootstrap_ci_scope': 'Intervals resample test source records with calibration-derived thresholds held fixed; conditional on the calibration sample, excluding calibration uncertainty.',
     }
 
 
