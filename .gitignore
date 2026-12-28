@@ -12,12 +12,22 @@ venv/
 # Generated DSA artifacts
 *.dsae
 *.bin
-results/raw/
-results/summaries/
-results/tables/
-results/figures/
+runs/
+results/
 artifacts/
 tmp/
+
+# Archives and model caches (relocate to releases/archives; see docs index)
+*.tar
+*.zip
+.cache/huggingface/
+hf-cache/
+models/
+
+# Secrets / local config
+.env
+.env.*
+!.env.example
 
 # Allow source-controlled textual fixture definitions
 !tests/fixtures/**/*.json
@@ -27,6 +37,8 @@ tmp/
 
 # Packaging
 *.egg-info/
+dist/
+build/
 
 .gemini/
 gha-creds-*.json
