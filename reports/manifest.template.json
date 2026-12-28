@@ -1,0 +1,57 @@
+{
+    "archive": {
+        "archived_on": "YYYY-MM-DD",
+        "doi": "10.5281/zenodo.XXXXXXX or null",
+        "mirror_url": "GitHub Release URL or null"
+    },
+    "artifacts": [
+        {
+            "archive_url": "https://doi.org/10.5281/zenodo.XXXXXXX",
+            "bytes": 0,
+            "ephemeral_expiry": "YYYY-MM-DD or null",
+            "filename": "grounded-analysis.zip",
+            "sha256": "..."
+        }
+    ],
+    "claim_status": "exploratory | confirmatory",
+    "claims_cited": [
+        "docs/claims.md rung numbers, e.g. 2"
+    ],
+    "code": {
+        "commit": "full git SHA that produced the run",
+        "dependency_lock_sha256": "hash of lockfile / pinned requirements used",
+        "repo": "Young-Law/dual-stream-redraft"
+    },
+    "model": {
+        "id": "org/model-name",
+        "quantization": "e.g. GGUF Q4_K_M, or bf16",
+        "revision": "immutable revision SHA",
+        "runtime": "llama-cpp-python x.y.z / transformers x.y.z, CPU model"
+    },
+    "notes": "Anything a future reviewer needs: rescopes, leaks, expired pieces, downgraded claims.",
+    "protocol": {
+        "decision_record": "path in repo",
+        "gate_outcomes": [
+            {
+                "gate": "competence",
+                "observed": "21/32",
+                "passed": false,
+                "required": "28/32"
+            }
+        ],
+        "id": "protocol-id",
+        "preregistration": "commit hash / OSF / Zenodo DOI, or null with reason"
+    },
+    "runs": [
+        {
+            "run_id": 0,
+            "url": "https://github.com/.../actions/runs/0",
+            "workflow": ".github/workflows/name.yml"
+        }
+    ],
+    "seeds": [
+        11
+    ],
+    "status": "archived | artifacts_expired | pending_archive",
+    "study_id": "YYYY-MM-DD-short-name"
+}
